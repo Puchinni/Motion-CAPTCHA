@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Motion CAPTCHA</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+    />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <main class="wrap">
+      <header>
+        <p class="eyebrow">CLIENT–SERVER DEMO</p>
+        <h1>Motion CAPTCHA</h1>
+        <p class="lede">
+          Two challenges where the server runs the whole game. Your browser only
+          sends the pointer and draws what the server sends back, so the page
+          itself never knows the answer.
+        </p>
+      </header>
+
+      <nav class="tabs" role="tablist" aria-label="CAPTCHA type">
+        <button
+          type="button"
+          role="tab"
+          id="tab-dot"
+          data-captcha="dot"
+          aria-selected="true"
+        >
+          <span class="num">1</span>Fleeing dot
+        </button>
+        <button
+          type="button"
+          role="tab"
+          id="tab-noise"
+          data-captcha="noise"
+          aria-selected="false"
+        >
+          <span class="num">2</span>Dodge in the noise
+        </button>
+      </nav>
+
+      <section class="card form-card" aria-labelledby="formTitle">
+        <div class="form-head">
+          <h2 id="formTitle">Create an account</h2>
+          <span class="muted small"
+            >Demo form — the server accepts it only with a solved CAPTCHA</span
+          >
+        </div>
+        <form id="signup" novalidate>
+          <div class="grid2">
+            <label class="field"
+              ><span>Name</span
+              ><input name="name" autocomplete="name" maxlength="80" required
+            /></label>
+            <label class="field"
+              ><span>E-mail</span
+              ><input
+                name="email"
+                type="email"
+                autocomplete="email"
+                maxlength="120"
+                required
+            /></label>
+          </div>
+          <div class="captcha-slot">
+            <div class="captcha-head">
+              <b id="capTitle"></b
+              ><span class="muted small" id="capHint"></span>
+            </div>
+            <p class="warn" id="motionWarn"></p>
+            <div id="captcha"></div>
+          </div>
+          <div class="row">
+            <button class="btn primary" id="submit" type="submit" disabled>
+              Create account
+            </button>
+            <p
+              class="formmsg"
+              id="formMsg"
+              role="status"
+              aria-live="polite"
+            ></p>
+          </div>
+        </form>
+      </section>
+
+      <section class="card">
+        <details id="testPanel">
+          <summary><h2>Test settings</h2></summary>
+          <div class="settings" id="setDot">
+            <label class="field"
+              ><span>Runaway dot</span
+              ><select id="dProfile">
+                <option value="flee">
+                  Runner (scared at ~140 px, ~220 px/s)
+                </option>
+                <option value="shy">Shy (scared from afar, slower)</option>
+                <option value="fast">Fast (lets you closer, very quick)</option>
+              </select></label
+            >
+            <label class="field"
+              ><span>Dots</span
+              ><select id="dDots">
+                <option>5</option>
+                <option>7</option>
+                <option>9</option>
+              </select></label
+            >
+            <label class="field"
+              ><span>Tremor</span
+              ><select id="dTremor">
+                <option value="none">none</option>
+                <option value="o8">8 px</option>
+                <option value="o14">14 px</option>
+              </select></label
+            >
+            <label class="field"
+              ><span>Time</span
+              ><select id="dTime">
+                <option value="4">4 s</option>
+                <option value="6">6 s</option>
+                <option value="8">8 s</option>
+                <option value="12">12 s</option>
+              </select></label
+            >
+          </div>
+          <div class="settings" id="setNoise" hidden>
+            <label class="field"
+              ><span>Difficulty</span
+              ><select id="nLevel">
+                <option value="normal">Normal: 2 hunters + 2 mines</option>
+                <option value="hard">Hard: 3 hunters + 4 mines</option>
+              </select></label
+            >
+            <label class="field"
+              ><span>Flicker</span
+              ><select id="nFlicker">
+                <option value="0">off</option>
+                <option value="0.05">5%</option>
+                <option value="0.1">10%</option>
+              </select></label
+            >
+            <label class="field"
+              ><span>Colours (only in your browser)</span
+              ><select id="nPalette">
+                <option value="muted">muted colour</option>
+                <option value="bright">bright colour</option>
+                <option value="grey">grey</option>
+              </select></label
+            >
+          </div>
+          <div class="row" style="margin-top: 12px">
+            <button type="button" class="btn ghost" id="btnDefaults">
+              Back to defaults
+            </button>
+          </div>
+          <p class="note">
+            These values are sent to the server when a new challenge is created,
+            and the server accepts only the values in these lists. In production
+            the settings would be fixed on the server and this panel removed.
+          </p>
+        </details>
+      </section>
+
+      <section class="card">
+        <div class="form-head">
+          <h2>Server statistics</h2>
+          <span class="muted small"
+            >Every finished round, counted on the server</span
+          >
+        </div>
+        <div class="scroll" id="stats"></div>
+        <div class="row" style="margin-top: 12px">
+          <button type="button" class="btn ghost" id="btnStats">Refresh</button>
+          <button type="button" class="btn ghost" id="btnStatsReset" hidden>
+            Reset
+          </button>
+        </div>
+      </section>
+
+      <section class="card how">
+        <h2>How it works</h2>
+        <ul>
+          <li>
+            Pressing <b>Start</b> asks the server for a new challenge (<code
+              >POST /api/challenge</code
+            >) and opens a WebSocket to it.
+          </li>
+          <li>
+            The server simulates the game 60 times per second. The browser sends
+            only the pointer: positions and clicks for the fleeing dot, hand
+            movement for the noise game.
+          </li>
+          <li>
+            The browser receives only what is drawn: for the fleeing dot, where
+            the dots appear (with tremor), never which one runs; for the noise
+            game, the noise pictures themselves, never any positions.
+          </li>
+          <li>
+            After a passed round the server gives a one-time token valid for two
+            minutes. The form’s backend checks it with
+            <code>POST /api/siteverify</code>, the same way websites check
+            reCAPTCHA.
+          </li>
+          <li>
+            Nothing is revealed after a round: you only learn whether you
+            passed.
+          </li>
+        </ul>
+      </section>
+
+      <footer>
+        Motion CAPTCHA demo · scene simulated on the server · no data from the
+        form is stored
+      </footer>
+    </main>
+    <script src="/captcha-widget.js"></script>
+    <script src="/demo.js"></script>
+  </body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "motion-captcha",
+  "version": "1.0.0",
+  "description": "Client-server motion CAPTCHA with two challenges: 'Fleeing dot' and 'Dodge in the noise'. The scene is simulated on the server; the browser only receives what is drawn.",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/run.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "ws": "8.22.2"
+  }
+}
